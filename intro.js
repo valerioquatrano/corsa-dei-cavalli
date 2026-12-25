@@ -29,7 +29,7 @@ function pescata(k, col, v) {
   if (v > .45) cerchio(840 + k * 90, 740, 28 * molla((v - .45) * 4), col);
   if (!inMano(v)) return;
   const s = v < .45 ? morbido(v / .45) : v > .6 ? morbido((1 - v) / .4) : 1;
-  pallina(520 + 430 * s, 340 + 140 * s - Math.sin(Math.PI * s) * 120, 48, col);
+  pallina(520 + 430 * s, 270 + 210 * s - Math.sin(Math.PI * s) * 120, 48, col);   /* parte sopra il tappo, non lo attraversa */
 }
 const vassoio = () => box(790, 768, 390, 18, 9, '#a5652d');
 
