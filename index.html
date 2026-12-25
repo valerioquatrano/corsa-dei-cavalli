@@ -8,10 +8,11 @@ canvas{display:block;margin:auto;position:absolute;inset:0;touch-action:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <script src="cavallo.js"></script>
+<script src="intro.js"></script>
 <script>
 'use strict';
 const HOME_URL = 'https://valerioquatrano.github.io/giochi-junior/';
-const VOCEG = /*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto bene.": "e-4549c1b18b.mp3", "Benvenuto alla corsa dei cavalli!": "e-0c222ceef6.mp3", "Tiri due dadi e li sommi.": "e-0cdfe83a9e.mp3", "Tre più quattro fa sette.": "e-ada33cd750.mp3", "Corre il cavallo numero sette.": "e-64080cde1e.mp3", "Il dodici si fa in un modo solo.": "e-0ac75ecc9b.mp3", "Il sette si fa in sei modi.": "e-2cbe43b111.mp3", "Per questo il sette esce più spesso.": "e-967f0ed88b.mp3", "Chi gioca a dadi usa questo trucco.": "e-e98e59d78a.mp3", "Tocca a te!": "e-092496f1b7.mp3", "Tocca il cavallo che vincerà più spesso.": "e-cf0539b389.mp3", "Tocca i dadi per tirare.": "e-c98438b0f5.mp3", "La torre più alta esce più spesso.": "e-f440d25f54.mp3", "Scegli il cavallo con la torre alta.": "e-fcfb5b28b9.mp3", "Tocca tutte le coppie che fanno quattro.": "e-4da8c39be8.mp3", "Tocca tutte le coppie che fanno sette.": "e-28d69783ff.mp3", "Tocca tutte le coppie che fanno nove.": "e-97f89bf33f.mp3", "Questi due dadi fanno un altro numero.": "e-fa7bcc9a00.mp3", "Premi il tasto avanti!": "e-f252bb1017.mp3", "Legge dell'Uno: con due dadi non esce.": "e-e8f8e92096.mp3", "Il due si fa in un solo modo.": "e-9724c77984.mp3", "Scienza dei Dadi: il quattro ha tre modi.": "e-95388cf864.mp3", "Il dodici esce solo con due sei.": "e-cf33a5bc72.mp3", "Teorema della Torre: più alta, più vittorie.": "e-0fab9ea9eb.mp3", "Il sette ha sei modi: è il re!": "e-f0b4c1b064.mp3", "I numeri in mezzo escono più spesso.": "e-ec82b626d2.mp3", "Il caso sorprende, ma la torre alta vince spesso.": "e-1c89761611.mp3", "Il nove si fa in quattro modi.": "e-d30e815df6.mp3", "Gran Teorema: conta i modi prima di scegliere!": "e-3b111f0026.mp3", "Due!": "e-1d7d68a130.mp3", "Tre!": "e-42dae9615f.mp3", "Quattro!": "e-83fd3e822b.mp3", "Cinque!": "e-530036cf4d.mp3", "Sei!": "e-cd6e8ea025.mp3", "Sette!": "e-8106cb11ba.mp3", "Otto!": "e-7789b2b731.mp3", "Nove!": "e-10a9fb0c25.mp3", "Dieci!": "e-688558e00b.mp3", "Undici!": "e-00b96cd7b0.mp3", "Dodici!": "e-9faa2489c0.mp3", "Attento, io pungo e tifo!": "e-9788f9e146.mp3", "Sto fermo, ma faccio il tifo.": "e-937648ab59.mp3", "Io scommetto sul più lento!": "e-74a58af874.mp3", "Che polvere, non vedo niente!": "e-096549dd9f.mp3", "Rotolo più forte dei cavalli!": "e-4a96daf297.mp3", "Scusate, mi porta il vento.": "e-076f99038f.mp3"}/*FINE*/;
+const VOCEG = /*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto bene.": "e-4549c1b18b.mp3", "Benvenuto alla corsa dei cavalli!": "e-0c222ceef6.mp3", "Tiri due dadi e li sommi.": "e-0cdfe83a9e.mp3", "Tre più quattro fa sette.": "e-ada33cd750.mp3", "Corre il cavallo numero sette.": "e-64080cde1e.mp3", "Il dodici si fa in un modo solo.": "e-0ac75ecc9b.mp3", "Il sette si fa in sei modi.": "e-2cbe43b111.mp3", "Per questo il sette esce più spesso.": "e-967f0ed88b.mp3", "Chi gioca a dadi usa questo trucco.": "e-e98e59d78a.mp3", "Tocca a te!": "e-092496f1b7.mp3", "Ti insegno la legge delle probabilità.": "e-41ae991542.mp3", "La moneta ha due facce: testa e croce.": "e-6f993fefb0.mp3", "Se la lanci tanto, escono quasi uguali.": "e-41c2a99ae9.mp3", "Nel sacchetto: cinque palline rosse e una blu.": "e-74a0518cdf.mp3", "Peschi senza guardare: esce più spesso la rossa.": "e-721e6a50d9.mp3", "Ma ogni tanto esce anche la blu!": "e-514f118cd0.mp3", "La rossa ha cinque modi di uscire, la blu uno.": "e-9f4ae61276.mp3", "Questa è la probabilità. Ora ai cavalli!": "e-2858704f20.mp3", "Tocca il cavallo che vincerà più spesso.": "e-cf0539b389.mp3", "Tocca i dadi per tirare.": "e-c98438b0f5.mp3", "La torre più alta esce più spesso.": "e-f440d25f54.mp3", "Scegli il cavallo con la torre alta.": "e-fcfb5b28b9.mp3", "Tocca tutte le coppie che fanno quattro.": "e-4da8c39be8.mp3", "Tocca tutte le coppie che fanno sette.": "e-28d69783ff.mp3", "Tocca tutte le coppie che fanno nove.": "e-97f89bf33f.mp3", "Questi due dadi fanno un altro numero.": "e-fa7bcc9a00.mp3", "Premi il tasto avanti!": "e-f252bb1017.mp3", "Legge dell'Uno: con due dadi non esce.": "e-e8f8e92096.mp3", "Il due si fa in un solo modo.": "e-9724c77984.mp3", "Scienza dei Dadi: il quattro ha tre modi.": "e-95388cf864.mp3", "Il dodici esce solo con due sei.": "e-cf33a5bc72.mp3", "Teorema della Torre: più alta, più vittorie.": "e-0fab9ea9eb.mp3", "Il sette ha sei modi: è il re!": "e-f0b4c1b064.mp3", "I numeri in mezzo escono più spesso.": "e-ec82b626d2.mp3", "Il caso sorprende, ma la torre alta vince spesso.": "e-1c89761611.mp3", "Il nove si fa in quattro modi.": "e-d30e815df6.mp3", "Gran Teorema: conta i modi prima di scegliere!": "e-3b111f0026.mp3", "Due!": "e-1d7d68a130.mp3", "Tre!": "e-42dae9615f.mp3", "Quattro!": "e-83fd3e822b.mp3", "Cinque!": "e-530036cf4d.mp3", "Sei!": "e-cd6e8ea025.mp3", "Sette!": "e-8106cb11ba.mp3", "Otto!": "e-7789b2b731.mp3", "Nove!": "e-10a9fb0c25.mp3", "Dieci!": "e-688558e00b.mp3", "Undici!": "e-00b96cd7b0.mp3", "Dodici!": "e-9faa2489c0.mp3", "Attento, io pungo e tifo!": "e-9788f9e146.mp3", "Sto fermo, ma faccio il tifo.": "e-937648ab59.mp3", "Io scommetto sul più lento!": "e-74a58af874.mp3", "Che polvere, non vedo niente!": "e-096549dd9f.mp3", "Rotolo più forte dei cavalli!": "e-4a96daf297.mp3", "Scusate, mi porta il vento.": "e-076f99038f.mp3"}/*FINE*/;
 // <<TESTI
 const SP_SBAGLIATO = "Hai sbagliato.";
 const SP_BRAVO = "Bravo! Hai fatto bene.";
@@ -25,6 +26,16 @@ const SP_TUT = [
  "Per questo il sette esce più spesso.",
  "Chi gioca a dadi usa questo trucco.",
  "Tocca a te!"
+];
+const SP_INTRO = [
+ "Ti insegno la legge delle probabilità.",
+ "La moneta ha due facce: testa e croce.",
+ "Se la lanci tanto, escono quasi uguali.",
+ "Nel sacchetto: cinque palline rosse e una blu.",
+ "Peschi senza guardare: esce più spesso la rossa.",
+ "Ma ogni tanto esce anche la blu!",
+ "La rossa ha cinque modi di uscire, la blu uno.",
+ "Questa è la probabilità. Ora ai cavalli!"
 ];
 const DI = {
  scegli: "Tocca il cavallo che vincerà più spesso.",
@@ -224,7 +235,7 @@ const PARTENZA = 360, FINE = 1430;
 function pista(dt) {
   for (const { c, y, h } of corsie()) {
     box(60, y + 3, 1480, h - 6, 14, scelto === c.i ? '#fff3b0' : '#ffdc9c', scelto === c.i ? '#ffc400' : '#a5652d', scelto === c.i ? 8 : 3);
-    if (fase === 'scegli') invito(60, y + 3, 1480, h - 6, 14);
+    if (fase === 'scegli') invito(60, y + (cav.length > 4 ? 9 : 3), 1480, h - (cav.length > 4 ? 18 : 6), 14);
     for (let k = 1; k <= TRAGUARDO; k++) { x.fillStyle = '#a5652d'; x.fillRect(PARTENZA + k * (FINE - PARTENZA) / TRAGUARDO, y + 6, 4, h - 12); }
   }
   const zona = corsie(), a = zona[0].y, b = zona[zona.length - 1].y + zona[0].h;
@@ -271,7 +282,7 @@ function festa() {
   x.fillRect(-16, 40, 32, 60); x.strokeRect(-16, 40, 32, 60); box(-70, 100, 140, 36, 8, '#ffc400'); scritta(vincitore, 0, -52, 74); x.restore();
 }
 function cima() {
-  if (fase !== 'inizio') {
+  if (fase !== 'inizio' && fase !== 'intro') {
     aggiornaTappe();
   }
   /* audio e stop */
@@ -289,7 +300,8 @@ const CARTA = k => { const n = carte.length, per = Math.ceil(n / 2); return [800
 function disegna(dt) {
   t += dt; girano = Math.max(0, girano - dt);
   x.setTransform(scala * devicePixelRatio, 0, 0, scala * devicePixelRatio, 0, 0); fondale();
-  if (fase === 'inizio') {
+  if (fase === 'intro') disegnaIntro();
+  else if (fase === 'inizio') {
     scritta('LA CORSA DEI CAVALLI', 800, 180, 92, '#e8332c', '#fff');
     [7, 5, 2].forEach((i, k) => x.drawImage(POSE[i][((t * 12 | 0) + k * 3) % 8], 120 + k * 480, 340, 420, 325));
     bottone(800, 780, 80, '#2e9e46', true); x.beginPath(); x.moveTo(778, 738); x.lineTo(842, 780); x.lineTo(778, 822); x.closePath(); x.fillStyle = '#fff'; x.fill();
@@ -309,7 +321,7 @@ function disegna(dt) {
     if (sbadiglio > t && cav.length <= 4) { const z = corsie().find(k => k.c.passi === 0); if (z) scritta('Zzz', PARTENZA + 230 + Math.sin(t * 6) * 8, z.y + z.h / 2 - 20, 44, '#2f80ed', '#fff'); }
     if (cav.length <= 4 && (fase === 'corsa' || fase === 'tiro' || fase === 'tut') || cav.length > 4 && (fase === 'corsa' || fase === 'tiro')) {
       const gi = girano > 0, a = gi ? (t * 20 % 6 | 0) + 1 : dadi[0], b = gi ? (t * 17 % 6 | 0) + 1 : dadi[1], y = cav.length > 4 ? 66 : 225, l = cav.length > 4 ? 100 : 140;
-      if (fase === 'corsa') { x.save(); x.shadowColor = '#ffe100'; x.shadowBlur = 40; box(820 - l - 25, y - 14, 2 * l + 70, l + 28, 30, '#ffd23c', '#fff'); x.restore(); if (cav.length <= 4) freccia(820 - l - 32, y + l / 2); }
+      if (fase === 'corsa') { x.save(); x.shadowColor = '#ffe100'; x.shadowBlur = 40; box(820 - l - 25, y - 14, 2 * l + 70 - 20, l + 28, 30, '#ffd23c', '#fff'); x.restore(); if (cav.length <= 4) freccia(820 - l - 46, y + l / 2); }
       const via = gi ? l * .25 : 0; dado(a, 820 - l - 8 - via, y, l, '#e8332c', gi ? t * 9 : 0); dado(b, 828 + via, y, l, '#2f80ed', gi ? -t * 8 : 0);
       if (!gi) scritta('= ' + (dadi[0] + dadi[1]), 840 + l + 110, y + l / 2, 80, cav.some(c => c.i === dadi[0] + dadi[1]) ? '#fff' : '#b9ab97', INCHIOSTRO);
     }
@@ -328,8 +340,8 @@ cv.addEventListener('pointerdown', e => {
   const su = (p, q, raggio) => Math.hypot(a - p, b - q) < raggio;
   audioOn();
   if (su(1540, 60, 50)) { MUTO = !MUTO; gVoce.gain.value = MUTO ? 0 : 1; gFx.gain.value = MUTO ? 0 : .5; gMus.gain.value = MUTO ? 0 : .16; return; }
-  if (fase !== 'inizio' && su(1440, 60, 50)) { if (fase === 'tut') { segnaPunto('cavalli-tut', '1'); return avvia(0); } if (fase === 'lezione' || fase === 'avanti' || fase === 'premio') { location.href = HOME_URL; return; } return avvia(liv); }
-  if (fase === 'inizio') { if (su(800, 780, 100)) { if (liv === 0 && !leggi('cavalli-tut')) tutorial(); else avvia(liv); } return; }
+  if (fase !== 'inizio' && su(1440, 60, 50)) { if (fase === 'intro') return fineIntro(); if (fase === 'tut') { segnaPunto('cavalli-tut', '1'); return avvia(0); } if (fase === 'lezione' || fase === 'avanti' || fase === 'premio') { location.href = HOME_URL; return; } return avvia(liv); }
+  if (fase === 'inizio') { if (su(800, 780, 100)) { if (!leggi('cavalli-intro')) introduzione(); else if (liv === 0 && !leggi('cavalli-tut')) tutorial(); else avvia(liv); } return; }
   if (fase === 'scegli') { const z = corsie().find(k => b > k.y && b < k.y + k.h && a > 60 && a < 1540); if (z) scegli(z.c); return; }
   if (fase === 'riscegli') { const col = 980 / cav.length, k = Math.floor((a - 260) / col); if (b > 185 && b < 825 && cav[k]) scegli(cav[k]); return; }
   if (fase === 'corsa') return void tira();
@@ -351,7 +363,7 @@ async function intruso() {
 }
 window.__distrazioni = Object.keys(BUFFI);
 
-window.__cavalli = { stato: () => ({ fase, liv }), livello: n => { audioOn(); avvia(n); }, tutorial: () => { audioOn(); tutorial(); },
+window.__cavalli = { stato: () => ({ fase, liv }), livello: n => { audioOn(); avvia(n); }, tutorial: () => { audioOn(); tutorial(); }, intro: () => { audioOn(); introduzione(); },
   spiega: n => { audioOn(); avvia(n); giro++; fase = 'avanti'; bolla = null; } };
 /* ---------- collisioni: ogni cosa visibile dice dove sta (skill collisioni-giochi) ---------- */
 window.__collisioni = { oggetti: () => {
@@ -362,13 +374,14 @@ window.__collisioni = { oggetti: () => {
   metti('tasto audio', 'scritta', 1498, 18, 84, 84);
   if (fase === 'inizio') { metti('titolo', 'scritta', 260, 135, 1080, 90); [7, 5, 2].forEach((i, k) => metti('cavallo ' + i, 'solido', 170 + k * 480, 380, 320, 260, { volto: true })); metti('tasto via', 'scritta', 720, 700, 160, 160); return out; }
   metti('tasto stop', 'scritta', 1398, 18, 84, 84);
+  if (fase === 'intro') { metti('lavagna intro', 'sfondo', 230, 185, 1040, 640); if (bolla) { x.font = "900 36px 'Comic Sans MS',cursive"; metti('fumetto', 'scritta', 180, 70, Math.max(220, x.measureText(bolla.t).width + 60), 82); } return out; }
   metti('livelli', 'scritta', 540, 8, 590, 40);
   if (bolla) { x.font = "900 36px 'Comic Sans MS',cursive"; metti('fumetto', 'scritta', 180, 70, Math.max(220, x.measureText(bolla.t).width + 60), 82); }
   if (fase === 'torre' || (fase === 'aspetta' && L().torre)) carte.forEach((c, k) => metti('carta ' + (k + 1), 'solido', ...CARTA(k)));
   else if (fase === 'torri' || fase === 'riscegli' || fase === 'lezione' || fase === 'avanti' || fase === 'tut' && evid) { metti('lavagna', 'sfondo', 230, 185, 1040, 640); if (fase === 'avanti') metti('tasto avanti', 'scritta', 1420, 720, 140, 140); }
   else {
     for (const { c, y, h } of corsie()) { const hh = h * .97, w = hh * 380 / 294; metti('cavallo ' + c.i, 'solido', PARTENZA - w * .45 + c.pos * (FINE - PARTENZA) / TRAGUARDO, y + h * .08, w * .8, h * .84, { volto: true }); }
-    if (fase === 'corsa' || fase === 'tiro') { const y = cav.length > 4 ? 66 : 225, l = cav.length > 4 ? 100 : 140; metti('dadi', 'solido', 820 - l - 25, y - 14, 2 * l + 70, l + 28); }
+    if (fase === 'corsa' || fase === 'tiro') { const y = cav.length > 4 ? 66 : 225, l = cav.length > 4 ? 100 : 140; metti('dadi', 'solido', 820 - l - 25, y - 14, 2 * l + 50, l + 28); }
     if (fase === 'festa') { out.length = 0; metti('vincitore', 'solido', 420, 340, 480, 400, { volto: true }); metti('coppa', 'solido', 945, 450, 250, 250); }
   }
   if (intr && (fase === 'scegli' || fase === 'torre')) metti('intruso', 'solido', 1450, 750, 128, 150, { volto: true, intero: false });
