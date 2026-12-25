@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><script src="/giochi-junior/ej.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La corsa dei cavalli</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#3a170a;font-family:'Comic Sans MS','Segoe Print',sans-serif;user-select:none}
+canvas{display:block;margin:auto;position:absolute;inset:0;touch-action:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<script src="cavallo.js"></script>
+<script>
+'use strict';
+const HOME_URL = 'https://valerioquatrano.github.io/giochi-junior/';
+const VOCEG = /*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto bene.": "e-4549c1b18b.mp3", "Benvenuto alla corsa dei cavalli!": "e-0c222ceef6.mp3", "Tiri due dadi e li sommi.": "e-0cdfe83a9e.mp3", "Tre più quattro fa sette.": "e-ada33cd750.mp3", "Corre il cavallo numero sette.": "e-64080cde1e.mp3", "Il dodici si fa in un modo solo.": "e-0ac75ecc9b.mp3", "Il sette si fa in sei modi.": "e-2cbe43b111.mp3", "Per questo il sette esce più spesso.": "e-967f0ed88b.mp3", "Chi gioca a dadi usa questo trucco.": "e-e98e59d78a.mp3", "Tocca a te!": "e-092496f1b7.mp3", "Tocca il cavallo che vincerà più spesso.": "e-cf0539b389.mp3", "Tocca i dadi per tirare.": "e-c98438b0f5.mp3", "La torre più alta esce più spesso.": "e-f440d25f54.mp3", "Scegli il cavallo con la torre alta.": "e-fcfb5b28b9.mp3", "Tocca tutte le coppie che fanno quattro.": "e-4da8c39be8.mp3", "Tocca tutte le coppie che fanno sette.": "e-28d69783ff.mp3", "Tocca tutte le coppie che fanno nove.": "e-97f89bf33f.mp3", "Questi due dadi fanno un altro numero.": "e-fa7bcc9a00.mp3", "Premi il tasto avanti!": "e-f252bb1017.mp3", "Legge dell'Uno: con due dadi non esce.": "e-e8f8e92096.mp3", "Il due si fa in un solo modo.": "e-9724c77984.mp3", "Scienza dei Dadi: il quattro ha tre modi.": "e-95388cf864.mp3", "Il dodici esce solo con due sei.": "e-cf33a5bc72.mp3", "Teorema della Torre: più alta, più vittorie.": "e-0fab9ea9eb.mp3", "Il sette ha sei modi: è il re!": "e-f0b4c1b064.mp3", "I numeri in mezzo escono più spesso.": "e-ec82b626d2.mp3", "Il caso sorprende, ma la torre alta vince spesso.": "e-1c89761611.mp3", "Il nove si fa in quattro modi.": "e-d30e815df6.mp3", "Gran Teorema: conta i modi prima di scegliere!": "e-3b111f0026.mp3", "Due!": "e-1d7d68a130.mp3", "Tre!": "e-42dae9615f.mp3", "Quattro!": "e-83fd3e822b.mp3", "Cinque!": "e-530036cf4d.mp3", "Sei!": "e-cd6e8ea025.mp3", "Sette!": "e-8106cb11ba.mp3", "Otto!": "e-7789b2b731.mp3", "Nove!": "e-10a9fb0c25.mp3", "Dieci!": "e-688558e00b.mp3", "Undici!": "e-00b96cd7b0.mp3", "Dodici!": "e-9faa2489c0.mp3", "Attento, io pungo e tifo!": "e-9788f9e146.mp3", "Sto fermo, ma faccio il tifo.": "e-937648ab59.mp3", "Io scommetto sul più lento!": "e-74a58af874.mp3", "Che polvere, non vedo niente!": "e-096549dd9f.mp3", "Rotolo più forte dei cavalli!": "e-4a96daf297.mp3", "Scusate, mi porta il vento.": "e-076f99038f.mp3"}/*FINE*/;
+// <<TESTI
+const SP_SBAGLIATO = "Hai sbagliato.";
+const SP_BRAVO = "Bravo! Hai fatto bene.";
+const SP_TUT = [
+ "Benvenuto alla corsa dei cavalli!",
+ "Tiri due dadi e li sommi.",
+ "Tre più quattro fa sette.",
+ "Corre il cavallo numero sette.",
+ "Il dodici si fa in un modo solo.",
+ "Il sette si fa in sei modi.",
+ "Per questo il sette esce più spesso.",
+ "Chi gioca a dadi usa questo trucco.",
+ "Tocca a te!"
+];
+const DI = {
+ scegli: "Tocca il cavallo che vincerà più spesso.",
+ dadi: "Tocca i dadi per tirare.",
+ modi: "La torre più alta esce più spesso.",
+ riprova: "Scegli il cavallo con la torre alta.",
+ torre4: "Tocca tutte le coppie che fanno quattro.",
+ torre7: "Tocca tutte le coppie che fanno sette.",
+ torre9: "Tocca tutte le coppie che fanno nove.",
+ somma: "Questi due dadi fanno un altro numero.",
+ avanti: "Premi il tasto avanti!"
+};
+const LEZIONI = [
+ "Legge dell'Uno: con due dadi non esce.",
+ "Il due si fa in un solo modo.",
+ "Scienza dei Dadi: il quattro ha tre modi.",
+ "Il dodici esce solo con due sei.",
+ "Teorema della Torre: più alta, più vittorie.",
+ "Il sette ha sei modi: è il re!",
+ "I numeri in mezzo escono più spesso.",
+ "Il caso sorprende, ma la torre alta vince spesso.",
+ "Il nove si fa in quattro modi.",
+ "Gran Teorema: conta i modi prima di scegliere!"
+];
+const NOMI = ["Due!","Tre!","Quattro!","Cinque!","Sei!","Sette!","Otto!","Nove!","Dieci!","Undici!","Dodici!"];
+const BUFFI = {
+ cactus: ["Attento, io pungo e tifo!", "Sto fermo, ma faccio il tifo."],
+ avvoltoio: ["Io scommetto sul più lento!", "Che polvere, non vedo niente!"],
+ balla: ["Rotolo più forte dei cavalli!", "Scusate, mi porta il vento."]
+};
+// TESTI>>
+
+const LIVELLI = [
+ { h: [1, 8] }, { h: [2, 7] }, { torre: 4 }, { h: [12, 6] }, { h: [3, 8, 11] },
+ { torre: 7 }, { h: [1, 5, 12] }, { h: [2, 4, 6, 10] }, { torre: 9 }, { h: [1,2,3,4,5,6,7,8,9,10,11,12] }
+];
+const TOT = LIVELLI.length, TRAGUARDO = 3;
+const modi = n => { const o = []; for (let a = 1; a <= 6; a++) if (n - a >= 1 && n - a <= 6) o.push([a, n - a]); return o; };
+const migliore = hs => hs.reduce((m, i) => modi(i).length > modi(m).length ? i : m, hs[0]);
+
+const cv = document.getElementById('c'); let x = cv.getContext('2d');
+let scala = 1;
+function misura() { scala = Math.min(innerWidth / 1600, innerHeight / 900); cv.width = 1600 * scala * devicePixelRatio; cv.height = 900 * scala * devicePixelRatio; cv.style.width = 1600 * scala + 'px'; cv.style.height = 900 * scala + 'px'; }
+addEventListener('resize', misura); misura();
+
+/* ---------- immagini: 8 pose del galoppo per cavallo, preparate una volta ---------- */
+const POSE = {};
+const immagine = src => { const i = new Image(); i.src = src; return i; };
+for (let i = 1; i <= 12; i++) POSE[i] = Array.from({ length: 8 }, (_, k) => immagine('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgCavallo(i, k / 8).replace('<svg ', '<svg width="380" height="294" '))));
+const EINSTEIN = immagine('einstein.svg');
+
+/* ---------- suono (WebAudio, sbloccato al primo clic) ---------- */
+let parla = 0, AC, gVoce, gFx, gMus, MUTO = false, sorgente = null, giro = 0; const CACHE = {}; window.__buf = {};
+function audioOn() {
+  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); [gVoce, gFx, gMus] = [1, .5, .16].map(v => { const g = AC.createGain(); g.gain.value = v; g.connect(AC.destination); return g; }); musica(); }
+  AC.resume();
+}
+const carica = f => CACHE[f] || (CACHE[f] = fetch(f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => AC.decodeAudioData(a)).then(b => { if (f.startsWith('voci/')) __buf[f.slice(5)] = [b][0]; return b; }));
+async function musica() { try { const s = AC.createBufferSource(); s.buffer = await carica('suoni/musica.mp3'); s.loop = true; s.connect(gMus); s.start(); } catch (e) {} }
+async function suona(n) { try { const s = AC.createBufferSource(); s.buffer = await carica('suoni/' + n + '.mp3'); s.connect(gFx); s.start(); } catch (e) {} }
+const attesa = ms => new Promise(r => setTimeout(r, ms));
+async function voce(t) {
+  const g = giro;
+  try {
+    const b = await carica('voci/' + VOCEG[t]); if (g !== giro) return;
+    if (sorgente) try { sorgente.stop(); } catch (e) {}
+    const s = AC.createBufferSource(); s.buffer = b; s.connect(gVoce); sorgente = s; parla = performance.now() + b.duration * 1000; gMus.gain.value = MUTO ? 0 : .05;
+    await new Promise(r => { s.onended = r; s.start(); setTimeout(r, b.duration * 1000 + 400); });
+    if (sorgente === s && !MUTO) gMus.gain.value = .16;
+  } catch (e) { await attesa(1600); }
+}
+let bolla = null;
+async function dici(t, tono = '') { bolla = { t, tono }; await voce(t); await attesa(150); }
+
+/* ---------- stato ---------- */
+const leggi = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const segnaPunto = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let liv = leggi('cavalli-finita') ? 0 : Math.max(0, Math.min(TOT - 1, +leggi('cavalli-liv') || 0));
+let intr = null, sbadiglio = 0, turno = 0, ozio = 0;
+let fase = 'inizio', cav = [], scelto = 0, dadi = [3, 4], girano = 0, carte = [], presi = [], tiri = 0, primoErrore = false, t = 0, evid = 0, vincitore = 0;
+const L = () => LIVELLI[liv];
+
+function avvia(n) {
+  giro++; if (sorgente) try { sorgente.stop(); } catch (e) {}
+  liv = n; segnaPunto('cavalli-liv', n); bolla = null; scelto = 0; tiri = 0; primoErrore = false; evid = 0; vincitore = 0; dadi = [3, 4]; girano = 0;
+  if (L().torre) { fase = 'torre'; presi = []; const n2 = L().torre, giuste = modi(n2);
+    const altre = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b !== n2 && Math.abs(a + b - n2) <= 2) altre.push([a, b]);
+    mescola(altre); carte = mescola(giuste.concat(altre.slice(0, Math.max(4, 10 - giuste.length)))).map(c => ({ c, stato: '' }));
+    dici(DI['torre' + n2]);
+  } else { fase = 'scegli'; cav = L().h.map(i => ({ i, passi: 0, pos: 0 })); dici(DI.scegli); }
+}
+function mescola(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+async function tutorial() {
+  giro++; const g = giro, vivo = () => g === giro && fase === 'tut';
+  fase = 'tut'; evid = 0; cav = [12, 7].map(i => ({ i, passi: 0, pos: 0 })); dadi = [3, 4];
+  const passo = async (k, prima) => { if (!vivo()) return false; if (prima) prima(); await Promise.all([dici(SP_TUT[k]), attesa(2000)]); return vivo(); };
+  if (!await passo(0)) return;
+  if (!await passo(1, () => { girano = .9; suona('dadi'); })) return;
+  if (!await passo(2)) return;
+  if (!await passo(3, () => { cav[1].passi = 1; suona('galoppo'); })) return;
+  if (!await passo(4, () => { evid = 1; })) return;
+  if (!await passo(5, () => { evid = 2; })) return;
+  if (!await passo(6)) return;
+  if (!await passo(7)) return;
+  if (!await passo(8, () => { evid = 0; })) return;
+  segnaPunto('cavalli-tut', '1'); avvia(0);
+}
+
+async function dettoSbagliato() { suona('errore'); await dici(SP_SBAGLIATO, 'male'); }
+async function scegli(c) {      /* la scena cambia subito, la voce accompagna e non la tiene ferma */
+  const g = giro, giusto = migliore(L().h); scelto = c.i;
+  if (c.i === giusto) {
+    fase = 'corsa'; const n = tiri; await dici(SP_BRAVO, 'bene'); if (g === giro && fase === 'corsa' && tiri === n) dici(DI.dadi); return;
+  }
+  fase = 'torri'; await dettoSbagliato(); if (g !== giro) return;
+  await dici(c.i === 1 ? LEZIONI[0] : DI.modi, 'male'); if (g !== giro) return; await attesa(900); if (g !== giro) return;
+  if (!primoErrore) { primoErrore = true; fase = 'riscegli'; scelto = 0; dici(DI.riprova); return; }
+  fase = 'corsa'; scelto = c.i; dici(DI.dadi);
+}
+async function tira() {
+  if (fase !== 'corsa' || girano > 0) return;
+  const g = giro; tiri++; girano = .45; bolla = null; if (sorgente) try { sorgente.stop(); } catch (e) {} suona('dadi'); fase = 'tiro';
+  await attesa(500); if (g !== giro) return;
+  dadi = [1 + Math.random() * 6 | 0, 1 + Math.random() * 6 | 0]; dadi = dadi.map(v => v || 1);
+  const s = dadi[0] + dadi[1], c = cav.find(k => k.i === s); if (c) bolla = { t: NOMI[s - 2], tono: '' };
+  if (c) { c.passi++; c.botto = t + .7; suona('galoppo'); } else sbadiglio = t + 1.2;
+  if (tiri === 3 || tiri === 11) { const chi = Object.keys(BUFFI)[turno++ % 3]; intr = { chi, frase: '', da: t }; setTimeout(() => { if (g === giro && intr && !intr.frase) intr = null; }, 2600); }
+  await (c ? Promise.all([voce(NOMI[s - 2]), attesa(900)]) : attesa(150)); if (g !== giro) return;
+  if (c && c.passi >= TRAGUARDO) return vinto(c);
+  fase = 'corsa';
+  if (tiri >= 3) { await attesa(120); if (g === giro && fase === 'corsa') tira(); }
+}
+async function vinto(c) {
+  const g = giro; vincitore = c.i; fase = 'festa'; bolla = null; suona('vittoria'); setTimeout(() => { if (g === giro) voce(NOMI[c.i - 2]); }, 900);
+  await attesa(2600); if (g !== giro) return; lezione();
+}
+async function lezione() {
+  const g = giro; fase = 'lezione'; evid = 0; await dici(LEZIONI[liv], 'bene'); if (g !== giro) return;
+  await attesa(1500); if (g !== giro) return; fase = 'avanti'; dici(DI.avanti);
+}
+function prossimo() {
+  if (liv < TOT - 1) return avvia(liv + 1);
+  giro++; fase = 'premio'; bolla = null; segnaPunto('cavalli-finita', '1'); suona('vittoria');
+  const mostra = () => { const b = window.BADGE && window.BADGE.find(k => k[0] === 'cavalli'); if (window.PREMIAZIONE) window.PREMIAZIONE(b || null, HOME_URL); };
+  if (window.BADGE) return mostra();
+  const s = document.createElement('script'); s.src = HOME_URL + 'badge.js'; s.onload = mostra; s.onerror = mostra; document.head.appendChild(s);
+}
+window.PREMIAZIONE = function (b) {
+  if (document.getElementById('premio')) return true;
+  const d = document.createElement('div'); d.id = 'premio'; d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Avanti');
+  d.style.cssText = 'position:fixed;inset:0;z-index:60;background:#3a170a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;cursor:pointer';
+  const disegno = b && b[2] ? b[2].replace('<svg', '<svg style="width:100%;height:auto;border-radius:22px;border:6px solid #FFC300"') : '';
+  d.innerHTML = '<img alt="" style="width:min(440px,52vw);filter:drop-shadow(0 0 14px #fff)" src="' + POSE[vincitore || 7][2].src + '"><div style="width:min(420px,56vw)">' + disegno + '</div><div style="font:900 clamp(26px,4vw,44px)/1.2 Comic Sans MS,cursive;color:#fff;text-align:center">' + (b && b[1] ? b[1] : 'Scienza della probabilità') + '</div>'
+    + '<div style="width:96px;height:96px;border-radius:50%;background:#2e9e46;border:6px solid #fff;display:flex;align-items:center;justify-content:center"><svg width="60" height="60" viewBox="-30 -30 60 60"><path d="M-22-9H2V-22L24 0L2 22V9H-22Z" fill="#fff"/></svg></div>';
+  d.onclick = () => { d.remove(); if (window.EJ && window.EJ.consegnaOra) window.EJ.consegnaOra(); else location.href = HOME_URL; };
+  document.body.appendChild(d); return true;
+};
+async function tocca_carta(k) {
+  const c = carte[k], n = L().torre, g = giro; if (c.stato === 'si') return;
+  if (c.c[0] + c.c[1] !== n) {
+    if (c.stato === 'no') return;
+    c.stato = 'no'; const fatte = presi.length, vivo = () => g === giro && fase === 'torre' && presi.length === fatte;      /* si può toccare un'altra carta subito */
+    await dettoSbagliato(); if (vivo()) await dici(DI.somma, 'male'); c.stato = ''; if (vivo()) dici(DI['torre' + n]); return;
+  }
+  c.stato = 'si'; presi.push(c.c); suona('giusto');
+  if (presi.length === modi(n).length) { fase = 'aspetta'; await dici(SP_BRAVO, 'bene'); if (g === giro) lezione(); }
+}
+
+/* ---------- disegno ---------- */
+const INCHIOSTRO = '#3a170a';
+function box(a, b, w, h, r, col, bordo = INCHIOSTRO, sp = 6) { x.beginPath(); x.roundRect(a, b, w, h, r); x.fillStyle = col; x.fill(); x.lineWidth = sp; x.strokeStyle = bordo; x.stroke(); }
+function scritta(s, a, b, dim, col = INCHIOSTRO, contorno) { x.font = `900 ${dim}px 'Comic Sans MS',cursive`; x.textAlign = 'center'; x.textBaseline = 'middle'; if (contorno) { x.lineWidth = dim / 5; x.lineJoin = 'round'; x.strokeStyle = contorno; x.strokeText(s, a, b); } x.fillStyle = col; x.fillText(s, a, b); }
+const PUNTI = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+function dado(v, a, b, l, col, ang = 0) {
+  x.save(); x.translate(a + l / 2, b + l / 2); x.rotate(ang); box(-l / 2, -l / 2, l, l, l * .2, '#fff', col, l * .09);
+  for (const p of PUNTI[v]) { x.beginPath(); x.arc((p % 3 - 1) * l * .27, ((p / 3 | 0) - 1) * l * .27, l * .095, 0, 7); x.fillStyle = INCHIOSTRO; x.fill(); }
+  x.restore();
+}
+function tondo(i, a, b, r) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fillStyle = COLORI[i - 1][0]; x.fill(); x.lineWidth = 5; x.strokeStyle = INCHIOSTRO; x.stroke(); x.beginPath(); x.arc(a, b, r * .72, 0, 7); x.fillStyle = '#fff'; x.fill(); scritta(i, a, b + r * .05, r * .95); }
+function sagoma(pts, col, dx) { for (const o of [-dx, 1600 - dx]) { x.beginPath(); x.moveTo(o, 900); pts.forEach(([a, b]) => x.lineTo(a + o, b)); x.lineTo(o + 1600, 900); x.closePath(); x.fillStyle = col; x.fill(); x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a + o, b) : x.moveTo(a + o, b)); x.lineWidth = 3; x.strokeStyle = '#a8978a'; x.stroke(); } }
+function fondale() {
+  const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#a9cbdd'); g.addColorStop(1, '#efe6cc'); x.fillStyle = g; x.fillRect(0, 0, 1600, 900);
+  x.beginPath(); x.arc(1490, 250, 55, 0, 7); x.fillStyle = '#efdfae'; x.fill();
+  sagoma([[0,330],[90,322],[120,200],[260,194],[290,318],[540,340],[570,260],[660,256],[690,330],[900,340],[940,180],[1030,176],[1070,328],[1360,340],[1410,270],[1480,266],[1520,330],[1600,330]], '#c2a397', (t * (fase === 'tiro' || fase === 'corsa' ? 12 : 4)) % 1600);
+  sagoma([[0,380],[200,340],[420,370],[650,335],[880,375],[1100,338],[1350,372],[1600,380]], '#cfb39a', (t * 10) % 1600);
+  x.fillStyle = '#d9c5a2'; x.fillRect(0, 395, 1600, 505); x.fillStyle = '#a8978a'; x.fillRect(0, 395, 1600, 4);
+  for (let px = 30; px < 1600; px += 130) { x.fillStyle = '#b98d5f'; x.fillRect(px, 356, 16, 44); }
+  x.fillStyle = '#b98d5f'; x.fillRect(0, 366, 1600, 8); x.fillRect(0, 384, 1600, 8);
+}
+window.__sfondo = () => { const c = document.createElement('canvas'); c.width = 1600; c.height = 900; const prima = x; x = c.getContext('2d'); fondale(); x = prima; return [c.toDataURL()]; };
+function corsie() {
+  const n = cav.length, tanti = n > 4, y0 = tanti ? 185 : 420, h = tanti ? 58 : Math.min(215, 460 / n);
+  return cav.map((c, k) => ({ c, y: y0 + k * h, h }));
+}
+const PARTENZA = 360, FINE = 1430;
+function pista(dt) {
+  for (const { c, y, h } of corsie()) {
+    box(60, y + 3, 1480, h - 6, 14, scelto === c.i ? '#fff3b0' : '#ffdc9c', scelto === c.i ? '#ffc400' : '#a5652d', scelto === c.i ? 8 : 3);
+    if (fase === 'scegli') invito(60, y + 3, 1480, h - 6, 14);
+    for (let k = 1; k <= TRAGUARDO; k++) { x.fillStyle = '#a5652d'; x.fillRect(PARTENZA + k * (FINE - PARTENZA) / TRAGUARDO, y + 6, 4, h - 12); }
+  }
+  const zona = corsie(), a = zona[0].y, b = zona[zona.length - 1].y + zona[0].h;
+  for (let yy = a; yy < b; yy += 18) for (let k = 0; k < 2; k++) { x.fillStyle = ((yy - a) / 18 + k) % 2 ? '#fff' : '#222'; x.fillRect(FINE + 30 + k * 18, yy, 18, Math.min(18, b - yy)); }
+  for (const { c, y, h } of corsie()) {
+    c.pos += Math.sign(c.passi - c.pos) * Math.min(Math.abs(c.passi - c.pos), dt * 1.4);
+    if (c.botto > t) { const k = 1 - (c.botto - t) / .7, bx = PARTENZA - 70 + c.pos * (FINE - PARTENZA) / TRAGUARDO; for (let j = 0; j < 3; j++) { x.beginPath(); x.arc(bx - j * 45 - k * 60, y + h - 18 - j * 8, (14 + j * 7) * (.6 + k), 0, 7); x.fillStyle = `rgba(185,141,95,${.85 * (1 - k)})`; x.fill(); } botto(bx + 190, y + 18, h * .28 * Math.sin(Math.PI * Math.min(1, k * 1.2))); }
+    tondo(c.i, 115, y + h / 2, Math.min(42, h * .42));
+    const corre = c.pos !== c.passi || vincitore === c.i, hh = h * (cav.length > 4 ? .96 : .97), w = hh * 380 / 294;
+    const img = POSE[c.i][(t * (corre ? 16 : 7) | 0) % 8], cx = PARTENZA - w * .55 + c.pos * (FINE - PARTENZA) / TRAGUARDO;
+    x.beginPath(); x.ellipse(cx + w * .5, y + h - Math.max(8, h * .08), w * .34, Math.max(5, h * .07), 0, 0, 7); x.fillStyle = 'rgba(58,23,10,.28)'; x.fill();
+    x.drawImage(img, cx, y + h - hh - (vincitore === c.i ? Math.abs(Math.sin(t * 9)) * 18 : 0), w, hh);
+  }
+}
+function torri(hs, xa, ya, w, hmax) {      /* la montagna dei dadi: un mattone per ogni modo */
+  const col = w / hs.length, alto = Math.min(80, hmax / 6);
+  hs.forEach((i, k) => {
+    const cx = xa + col * k + col / 2, m = modi(i), l = Math.min(col - 14, 170);
+    if (!m.length) croce(cx, ya + hmax - 40);
+    m.forEach(([p, q], r) => { const y = ya + hmax - (r + 1) * alto; box(cx - l / 2, y, l, alto - 4, 8, '#fff', INCHIOSTRO, 3); const d = Math.min(alto - 14, l / 2 - 8); dado(p, cx - d - 3, y + (alto - 4 - d) / 2, d, '#e8332c'); dado(q, cx + 3, y + (alto - 4 - d) / 2, d, '#2f80ed'); });
+    tondo(i, cx, ya + hmax + 40, Math.min(34, col * .4));
+  });
+}
+function invito(a, b, w, h, r) { x.save(); x.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * 3)); x.beginPath(); x.roundRect(a, b, w, h, r); x.lineWidth = 9; x.strokeStyle = '#ffd200'; x.stroke(); x.restore(); }
+function tratto(col, sp, ...pts) { x.beginPath(); pts.forEach(([p, q], i) => i ? x.lineTo(p, q) : x.moveTo(p, q)); x.lineWidth = sp; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = col; x.stroke(); }
+function croce(a, b) { for (const [c, s] of [['#fff', 22], ['#e8332c', 12]]) { tratto(c, s, [a - 22, b - 22], [a + 22, b + 22]); tratto(c, s, [a + 22, b - 22], [a - 22, b + 22]); } }
+function nota(a, b) { tratto('#fff', 6, [a + 6, b + 12], [a + 6, b - 20], [a + 20, b - 12]); x.beginPath(); x.ellipse(a - 3, b + 14, 11, 8, -.3, 0, 7); x.fillStyle = '#fff'; x.fill(); }
+function frecciaAvanti(a, b) { tratto('#fff', 16, [a - 28, b], [a + 26, b]); tratto('#fff', 16, [a + 4, b - 22], [a + 28, b], [a + 4, b + 22]); }
+function bottone(a, b, r, col, pulsa) { const k = pulsa ? 1 + .07 * Math.sin(t * 6) : 1; x.save(); if (pulsa) { x.shadowColor = '#ffe100'; x.shadowBlur = 45; } x.beginPath(); x.arc(a, b, r * k, 0, 7); x.fillStyle = col; x.fill(); x.restore(); x.lineWidth = 7; x.strokeStyle = '#fff'; x.stroke(); }
+function freccia(a, b) { const d = Math.sin(t * 7) * 12; x.save(); x.translate(a + d, b); x.beginPath(); [[0,0],[-34,-30],[-34,-13],[-90,-13],[-90,13],[-34,13],[-34,30]].forEach(([p,q],i) => i ? x.lineTo(p,q) : x.moveTo(p,q)); x.closePath(); x.fillStyle = '#d61fb4'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#fff'; x.stroke(); x.restore(); }
+function aggiornaTappe() {      /* quanto manca: una tessera per livello */
+  for (let i = 0; i < TOT; i++) box(540 + i * 50, i === liv ? 8 : 16, 36, i === liv ? 40 : 24, 7, i < liv ? '#fff' : i === liv ? '#ffd23c' : '#4fb4e8', INCHIOSTRO, 4);
+  scritta((liv + 1) + ' / ' + TOT, 1110, 30, 32, '#fff', INCHIOSTRO);
+}
+function botto(a, b, r) { if (r < 3) return; x.beginPath(); for (let i = 0; i < 24; i++) { const q = i * Math.PI / 12, d = i % 2 ? r : r * 1.9; x.lineTo(a + Math.cos(q) * d, b + Math.sin(q) * d); } x.closePath(); x.fillStyle = '#ffc400'; x.fill(); x.lineWidth = 5; x.strokeStyle = INCHIOSTRO; x.stroke(); x.beginPath(); x.arc(a, b, r * .7, 0, 7); x.fillStyle = '#ff7a1a'; x.fill(); }
+function festa() {
+  x.fillStyle = 'rgba(58,23,10,.6)'; x.fillRect(0, 0, 1600, 900); box(350, 200, 900, 600, 40, '#fff8e0');
+  [[190, 260], [1420, 330], [200, 700], [1400, 720], [800, 110]].forEach(([a, b], i) => botto(a, b, 46 * Math.abs(Math.sin(t * 3 + i * 1.3))));
+  const salto = Math.abs(Math.sin(t * 7)) * 26;
+  x.drawImage(POSE[vincitore][(t * 12 | 0) % 8], 400, 360 - salto, 520, 402);
+  x.save(); x.translate(1070, 560 + Math.sin(t * 5) * 10); x.lineWidth = 8; x.strokeStyle = INCHIOSTRO; x.fillStyle = '#ffc400';
+  x.beginPath(); x.moveTo(-90, -110); x.lineTo(90, -110); x.quadraticCurveTo(80, 30, 0, 40); x.quadraticCurveTo(-80, 30, -90, -110); x.fill(); x.stroke();
+  for (const d of [-1, 1]) { x.beginPath(); x.arc(d * 88, -62, 34, -Math.PI / 2, Math.PI / 2, d < 0); x.stroke(); }
+  x.fillRect(-16, 40, 32, 60); x.strokeRect(-16, 40, 32, 60); box(-70, 100, 140, 36, 8, '#ffc400'); scritta(vincitore, 0, -52, 74); x.restore();
+}
+function cima() {
+  if (fase !== 'inizio') {
+    aggiornaTappe();
+  }
+  /* audio e stop */
+  bottone(1540, 60, 42, '#2f80ed'); nota(1540, 60); if (MUTO) { x.beginPath(); x.moveTo(1512, 32); x.lineTo(1568, 88); x.lineWidth = 9; x.strokeStyle = '#e8332c'; x.stroke(); }
+  if (fase !== 'inizio') { bottone(1440, 60, 42, '#d62828'); box(1422, 42, 36, 36, 6, '#fff', '#fff', 2); }
+  x.beginPath(); x.arc(92, 100, 72, 0, 7); x.fillStyle = '#fff8e0'; x.fill(); x.lineWidth = 6; x.strokeStyle = INCHIOSTRO; x.stroke();
+  if (EINSTEIN.complete && EINSTEIN.naturalWidth) x.drawImage(EINSTEIN, 32, 40, 120, 120);
+  if (bolla) {
+    x.font = "900 36px 'Comic Sans MS',cursive"; const w = Math.max(220, x.measureText(bolla.t).width + 60);
+    const col = bolla.tono === 'male' ? '#d62828' : bolla.tono === 'bene' ? '#2e9e46' : '#fff';
+    box(180, 70, w, 82, 30, col); scritta(bolla.t, 180 + w / 2, 113, 36, bolla.tono ? '#fff' : INCHIOSTRO);
+  }
+}
+const CARTA = k => { const n = carte.length, per = Math.ceil(n / 2); return [800 - per * 135 + (k % per) * 270 + 10, 430 + (k / per | 0) * 210, 250, 170]; };
+function disegna(dt) {
+  t += dt; girano = Math.max(0, girano - dt);
+  x.setTransform(scala * devicePixelRatio, 0, 0, scala * devicePixelRatio, 0, 0); fondale();
+  if (fase === 'inizio') {
+    scritta('LA CORSA DEI CAVALLI', 800, 180, 92, '#e8332c', '#fff');
+    [7, 5, 2].forEach((i, k) => x.drawImage(POSE[i][((t * 12 | 0) + k * 3) % 8], 120 + k * 480, 340, 420, 325));
+    bottone(800, 780, 80, '#2e9e46', true); x.beginPath(); x.moveTo(778, 738); x.lineTo(842, 780); x.lineTo(778, 822); x.closePath(); x.fillStyle = '#fff'; x.fill();
+  } else if (fase === 'torre' || (fase === 'aspetta' && L().torre)) {
+    const n = L().torre; tondo(n, 800, 270 + Math.sin(t * 3) * 8, 90 + Math.sin(t * 6) * 6);
+    presi.forEach((c, k) => { const a = 940 + (k % 3) * 160, b = 190 + (k / 3 | 0) * 85; dado(c[0], a, b, 70, '#e8332c'); dado(c[1], a + 74, b, 70, '#2f80ed'); });
+    carte.forEach((c, k) => { let [a, b, w, h] = CARTA(k); b += Math.sin(t * 4 + k) * 6; box(a, b, w, h, 20, c.stato === 'si' ? '#2e9e46' : c.stato === 'no' ? '#d62828' : '#fff8e0'); dado(c.c[0], a + 22, b + 35, 98, '#e8332c'); dado(c.c[1], a + 130, b + 35, 98, '#2f80ed'); if (!c.stato && fase === 'torre') invito(a, b, w, h, 20); if (c.stato === 'no') { x.beginPath(); x.arc(a + w - 8, b + 4, 36, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 5; x.strokeStyle = INCHIOSTRO; x.stroke(); scritta(c.c[0] + c.c[1], a + w - 8, b + 6, 44); } });
+  } else if (fase === 'tut' && evid) {
+    box(230, 185, 1040, 640, 30, '#fff8e0'); torri(evid === 1 ? [12] : [12, 7], 260, 230, 980, 500);
+  } else if (fase === 'torri' || fase === 'riscegli' || fase === 'lezione' || fase === 'avanti') {
+    box(230, 185, 1040, 640, 30, '#fff8e0'); torri(L().torre ? [L().torre] : L().h, 260, 230, 980, 500);
+    if (fase === 'lezione' || fase === 'avanti') { const hs = L().torre ? [L().torre] : L().h, k = hs.indexOf(liv === 0 && hs.includes(1) ? 1 : migliore(hs)), col = 980 / hs.length, l = Math.min(col - 14, 170) + 24; invito(260 + col * k + col / 2 - l / 2, 215, l, 600, 22); }
+    if (fase === 'riscegli') L().h.forEach((i, k) => invito(260 + k * 980 / L().h.length + 6, 196, 980 / L().h.length - 12, 618, 22));
+    if (fase === 'avanti') { bottone(1490, 790, 70, '#2e9e46', true); frecciaAvanti(1490, 790); freccia(1400, 790); }
+  } else {
+    pista(dt);
+    if (sbadiglio > t && cav.length <= 4) { const z = corsie().find(k => k.c.passi === 0); if (z) scritta('Zzz', PARTENZA + 230 + Math.sin(t * 6) * 8, z.y + z.h / 2 - 20, 44, '#2f80ed', '#fff'); }
+    if (cav.length <= 4 && (fase === 'corsa' || fase === 'tiro' || fase === 'tut') || cav.length > 4 && (fase === 'corsa' || fase === 'tiro')) {
+      const gi = girano > 0, a = gi ? (t * 20 % 6 | 0) + 1 : dadi[0], b = gi ? (t * 17 % 6 | 0) + 1 : dadi[1], y = cav.length > 4 ? 66 : 225, l = cav.length > 4 ? 100 : 140;
+      if (fase === 'corsa') { x.save(); x.shadowColor = '#ffe100'; x.shadowBlur = 40; box(820 - l - 25, y - 14, 2 * l + 70, l + 28, 30, '#ffd23c', '#fff'); x.restore(); if (cav.length <= 4) freccia(820 - l - 32, y + l / 2); }
+      const via = gi ? l * .25 : 0; dado(a, 820 - l - 8 - via, y, l, '#e8332c', gi ? t * 9 : 0); dado(b, 828 + via, y, l, '#2f80ed', gi ? -t * 8 : 0);
+      if (!gi) scritta('= ' + (dadi[0] + dadi[1]), 840 + l + 110, y + l / 2, 80, cav.some(c => c.i === dadi[0] + dadi[1]) ? '#fff' : '#b9ab97', INCHIOSTRO);
+    }
+    if (fase === 'festa') festa();
+  }
+  if (intr && (fase === 'scegli' || fase === 'torre' || !intr.frase && (fase === 'corsa' || fase === 'tiro'))) { const k = Math.min(1, (t - intr.da) * 3); x.drawImage(IMG_INTR[intr.chi], 1450, 900 - 160 * k - (intr.frase ? 0 : Math.abs(Math.sin(t * 8)) * 30), 128, 156); if (!intr.frase) { cima(); return; } x.font = "900 24px 'Comic Sans MS',cursive"; const w = x.measureText(intr.frase).width + 36; box(1440 - w, 838, w, 52, 18, '#fff'); scritta(intr.frase, 1440 - w / 2, 865, 24); }
+  ozio = fase === 'scegli' || fase === 'torre' ? ozio + dt : 0;
+  if (ozio > 13 && !intr && liv % 2 && performance.now() > parla) { ozio = -20; intruso(); }
+  cima();
+}
+
+/* ---------- clic ---------- */
+cv.addEventListener('pointermove', e => { cv.style.cursor = e.clientX < 90 && e.clientY > innerHeight - 90 ? '' : 'pointer'; });
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), a = (e.clientX - r.left) / scala, b = (e.clientY - r.top) / scala;
+  const su = (p, q, raggio) => Math.hypot(a - p, b - q) < raggio;
+  audioOn();
+  if (su(1540, 60, 50)) { MUTO = !MUTO; gVoce.gain.value = MUTO ? 0 : 1; gFx.gain.value = MUTO ? 0 : .5; gMus.gain.value = MUTO ? 0 : .16; return; }
+  if (fase !== 'inizio' && su(1440, 60, 50)) { if (fase === 'tut') { segnaPunto('cavalli-tut', '1'); return avvia(0); } if (fase === 'lezione' || fase === 'avanti' || fase === 'premio') { location.href = HOME_URL; return; } return avvia(liv); }
+  if (fase === 'inizio') { if (su(800, 780, 100)) { if (liv === 0 && !leggi('cavalli-tut')) tutorial(); else avvia(liv); } return; }
+  if (fase === 'scegli') { const z = corsie().find(k => b > k.y && b < k.y + k.h && a > 60 && a < 1540); if (z) scegli(z.c); return; }
+  if (fase === 'riscegli') { const col = 980 / cav.length, k = Math.floor((a - 260) / col); if (b > 185 && b < 825 && cav[k]) scegli(cav[k]); return; }
+  if (fase === 'corsa') return void tira();
+  if (fase === 'torre') { const k = carte.findIndex((_, i) => { const [p, q, w, h] = CARTA(i); return a > p && a < p + w && b > q && b < q + h; }); if (k >= 0) tocca_carta(k); return; }
+  if (fase === 'avanti' && su(1490, 790, 90)) return prossimo();
+});
+
+let prima = performance.now();
+(function ciclo(ora) { const dt = Math.min(.05, Math.max(0, ((ora || prima) - prima) / 1000)); prima = ora || prima; disegna(dt); requestAnimationFrame(ciclo); })();
+/* ---------- INTRUSI BUFFI: si affacciano mentre il bambino pensa, non toccano il gioco.
+   INTRUSI-MAX: 3 personaggi, uno ogni 2 livelli ---------- */
+const INTR = { cactus: '<path d="M40 150V30q0-24 22-24t22 24v40h10V50q10-12 20 0v28q0 18-30 18v54Z" fill="#4f8f4a"/><circle cx="54" cy="40" r="8" fill="#fff"/><circle cx="72" cy="40" r="8" fill="#fff"/><circle cx="56" cy="42" r="3"/><circle cx="74" cy="42" r="3"/><path d="M50 62q14 16 28 0z" fill="#6e1620"/>',
+ avvoltoio: '<ellipse cx="64" cy="112" rx="40" ry="34" fill="#4a3b52"/><path d="M64 84q-6-34 8-50" fill="none" stroke="#e8a58a" stroke-width="14"/><circle cx="74" cy="32" r="22" fill="#e8a58a"/><circle cx="70" cy="24" r="9" fill="#fff"/><circle cx="72" cy="26" r="4"/><path d="M90 30q30 2 20 28q-8-14-22-12z" fill="#f4b41a"/><path d="M50 144v8M78 144v8"/>',
+ balla: '<circle cx="64" cy="90" r="52" fill="#d9a85a"/><path d="M20 80q50-50 90 10M24 110q40 30 80-30M40 45q10 70 60 80M16 92q60 20 96-8" fill="none"/><circle cx="50" cy="78" r="11" fill="#fff"/><circle cx="80" cy="78" r="11" fill="#fff"/><circle cx="53" cy="81" r="5"/><circle cx="83" cy="81" r="5"/><path d="M50 104q16 18 32 0z" fill="#6e1620"/>' };
+const IMG_INTR = {}; for (const k in INTR) IMG_INTR[k] = immagine('data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="156" viewBox="0 0 128 156" stroke="#3a170a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">' + INTR[k] + '</svg>'));
+async function intruso() {
+  const nomi = Object.keys(BUFFI), chi = nomi[turno % 3], frase = BUFFI[chi][(turno++ / 3 | 0) % 2], g = giro;
+  intr = { chi, frase, da: t }; await voce(frase); await attesa(900); if (intr && intr.chi === chi) intr = null;
+}
+window.__distrazioni = Object.keys(BUFFI);
+
+window.__cavalli = { stato: () => ({ fase, liv }), livello: n => { audioOn(); avvia(n); }, tutorial: () => { audioOn(); tutorial(); },
+  spiega: n => { audioOn(); avvia(n); giro++; fase = 'avanti'; bolla = null; } };
+/* ---------- collisioni: ogni cosa visibile dice dove sta (skill collisioni-giochi) ---------- */
+window.__collisioni = { oggetti: () => {
+  const r0 = cv.getBoundingClientRect(), out = [];
+  const metti = (nome, tipo, a, b, w, h, altro) => out.push(Object.assign({ nome, tipo, r: [r0.left + a * scala, r0.top + b * scala, w * scala, h * scala], intero: true }, altro));
+  metti('terra', 'sfondo', 0, 395, 1600, 505);
+  metti('Einstein', 'solido', 26, 34, 132, 132, { volto: true });
+  metti('tasto audio', 'scritta', 1498, 18, 84, 84);
+  if (fase === 'inizio') { metti('titolo', 'scritta', 260, 135, 1080, 90); [7, 5, 2].forEach((i, k) => metti('cavallo ' + i, 'solido', 170 + k * 480, 380, 320, 260, { volto: true })); metti('tasto via', 'scritta', 720, 700, 160, 160); return out; }
+  metti('tasto stop', 'scritta', 1398, 18, 84, 84);
+  metti('livelli', 'scritta', 540, 8, 590, 40);
+  if (bolla) { x.font = "900 36px 'Comic Sans MS',cursive"; metti('fumetto', 'scritta', 180, 70, Math.max(220, x.measureText(bolla.t).width + 60), 82); }
+  if (fase === 'torre' || (fase === 'aspetta' && L().torre)) carte.forEach((c, k) => metti('carta ' + (k + 1), 'solido', ...CARTA(k)));
+  else if (fase === 'torri' || fase === 'riscegli' || fase === 'lezione' || fase === 'avanti' || fase === 'tut' && evid) { metti('lavagna', 'sfondo', 230, 185, 1040, 640); if (fase === 'avanti') metti('tasto avanti', 'scritta', 1420, 720, 140, 140); }
+  else {
+    for (const { c, y, h } of corsie()) { const hh = h * .97, w = hh * 380 / 294; metti('cavallo ' + c.i, 'solido', PARTENZA - w * .45 + c.pos * (FINE - PARTENZA) / TRAGUARDO, y + h * .08, w * .8, h * .84, { volto: true }); }
+    if (fase === 'corsa' || fase === 'tiro') { const y = cav.length > 4 ? 66 : 225, l = cav.length > 4 ? 100 : 140; metti('dadi', 'solido', 820 - l - 25, y - 14, 2 * l + 70, l + 28); }
+    if (fase === 'festa') { out.length = 0; metti('vincitore', 'solido', 420, 340, 480, 400, { volto: true }); metti('coppa', 'solido', 945, 450, 250, 250); }
+  }
+  if (intr && (fase === 'scegli' || fase === 'torre')) metti('intruso', 'solido', 1450, 750, 128, 150, { volto: true, intero: false });
+  return out;
+} };
+</script></body></html>
